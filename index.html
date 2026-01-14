@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chefkoch 3.0 | Von der Halluzination zur Präzision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,200;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           BASE STYLES & VARIABLES
+           ============================================ */
+        :root {
+            --chefkoch-green: #4ade80;
+            --chefkoch-green-dark: #22c55e;
+            --chefkoch-green-light: rgba(74, 222, 128, 0.1);
+            --accent-primary: #4ade80;
+            --accent-secondary: #86efac;
+            --text-primary: #1a1a1a;
+            --text-secondary: #333333;
+            --text-muted: #666666;
+            --bg-white: #ffffff;
+            --bg-light: #fafafa;
+            --bg-section: rgba(250, 250, 250, 0.6);
+            --border-light: rgba(0, 0, 0, 0.08);
+            --warning-red: #ef4444;
+            --warning-bg: rgba(239, 68, 68, 0.06);
+            --success-bg: rgba(74, 222, 128, 0.08);
+            --status-blue: #3b82f6;
+            --status-blue-light: rgba(59, 130, 246, 0.06);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(74, 222, 128, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: var(--bg-white);
+            line-height: 1.75;
+            font-weight: 400;
+            font-size: 15px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .animate-on-scroll.delay-1 { transition-delay: 0.1s; }
+        .animate-on-scroll.delay-2 { transition-delay: 0.2s; }
+        .animate-on-scroll.delay-3 { transition-delay: 0.3s; }
+        .animate-on-scroll.delay-4 { transition-delay: 0.4s; }
+
+        .v1 .hero { animation: fadeIn 0.8s ease; }
+        .v1 .hero h1 { animation: fadeInUp 0.8s ease 0.2s both; }
+        .v1 .hero-subtitle { animation: fadeInUp 0.8s ease 0.4s both; }
+        .v1 .hero-tag { animation: fadeInUp 0.8s ease 0.1s both; }
+
+        .v1 .finding-card, .v1 .strategy-card, .v1 .biz-card, .v1 .dual-card, .v1 .research-card {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s ease;
+        }
+        .v1 .finding-card.visible, .v1 .strategy-card.visible, .v1 .biz-card.visible, .v1 .dual-card.visible, .v1 .research-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .v1 .findings-grid .finding-card:nth-child(1) { transition-delay: 0.1s; }
+        .v1 .findings-grid .finding-card:nth-child(2) { transition-delay: 0.2s; }
+        .v1 .findings-grid .finding-card:nth-child(3) { transition-delay: 0.3s; }
+        .v1 .strategy-grid .strategy-card:nth-child(1) { transition-delay: 0.1s; }
+        .v1 .strategy-grid .strategy-card:nth-child(2) { transition-delay: 0.15s; }
+        .v1 .strategy-grid .strategy-card:nth-child(3) { transition-delay: 0.2s; }
+        .v1 .strategy-grid .strategy-card:nth-child(4) { transition-delay: 0.25s; }
+        .v1 .strategy-grid .strategy-card:nth-child(5) { transition-delay: 0.3s; }
+        .v1 .strategy-grid .strategy-card:nth-child(6) { transition-delay: 0.35s; }
+
+        .v1 .insight-box, .v1 .quote-box, .v1 .legacy-link, .v1 .status-banner, .v1 .research-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .v1 .insight-box.visible, .v1 .quote-box.visible, .v1 .legacy-link.visible, .v1 .status-banner.visible, .v1 .research-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .v1 .content-image {
+            opacity: 0;
+            transform: scale(0.98);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .v1 .content-image.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ============================================
+           VARIANT SWITCHER (Fixed Header - Glass)
+           ============================================ */
+        .variant-switcher {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            z-index: 9999;
+            padding: 0.875rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .switcher-label {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        .switcher-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .switcher-btn {
+            background: transparent;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: var(--text-secondary);
+            padding: 0.5rem 1.25rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .switcher-btn:hover {
+            border-color: rgba(0, 0, 0, 0.2);
+            color: var(--text-primary);
+        }
+
+        .switcher-btn.active {
+            background: var(--chefkoch-green);
+            border-color: var(--chefkoch-green);
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .variant-container { display: none; }
+        .variant-container.active { display: block; }
+
+        /* ============================================
+           STATUS BANNER (Glass Style)
+           ============================================ */
+        .status-banner {
+            background: rgba(29, 78, 216, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(29, 78, 216, 0.1);
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            margin: 2rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .status-banner .status-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(29, 78, 216, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--status-blue);
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+        .status-banner .status-content h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--status-blue);
+            margin-bottom: 0.125rem;
+            letter-spacing: -0.01em;
+        }
+        .status-banner .status-content p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0;
+        }
+
+        /* ============================================
+           RESEARCH / ATTACHMENTS SECTION (Glass)
+           ============================================ */
+        .research-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2.5rem 0;
+        }
+        .research-section h3 {
+            font-family: 'Spectral', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1.25rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+        .research-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        .research-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+        .research-card:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+        .research-card .pdf-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.65rem;
+            flex-shrink: 0;
+            letter-spacing: 0.5px;
+        }
+        .research-card h4 {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.125rem;
+            letter-spacing: -0.01em;
+        }
+        .research-card p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+        }
+
+        /* ============================================
+           IMAGE STYLES
+           ============================================ */
+        .content-image {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .image-caption {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: -1rem;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .image-grid img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        /* ============================================
+           VARIANT 1: ORIGINAL (Card-Style - Glass)
+           ============================================ */
+        .v1 { padding-top: 56px; }
+        .v1 h1, .v1 h2, .v1 h3 { font-family: 'Spectral', Georgia, serif; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
+        .v1 h1 { font-size: clamp(2.25rem, 5vw, 3rem); font-weight: 400; }
+        .v1 h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 1.25rem; }
+        .v1 h3 { font-size: clamp(1.1rem, 2vw, 1.3rem); margin-bottom: 0.875rem; }
+        .v1 p { margin-bottom: 1.25rem; color: var(--text-secondary); }
+        .v1 .container { max-width: 860px; margin: 0 auto; padding: 0 2rem; }
+
+        .v1 .hero { padding: 7rem 0 4rem; background: var(--bg-white); text-align: center; }
+        .v1 .hero-tag { display: inline-block; font-size: 0.65rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border-light); padding: 0.5rem 1rem; border-radius: 100px; margin-bottom: 1.5rem; }
+        .v1 .hero-subtitle { font-size: 1.1rem; color: var(--text-secondary); max-width: 600px; margin: 1.25rem auto 0; font-weight: 400; }
+
+        .v1 section { padding: 3.5rem 0; }
+        .v1 .section-tag { font-size: 0.65rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; display: block; }
+        .v1 .section-alt { background: var(--bg-light); }
+
+        .v1 .part-header { background: var(--bg-light); padding: 2.5rem 0; text-align: center; border-top: 1px solid var(--border-light); }
+        .v1 .part-number { font-size: 0.65rem; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .v1 .part-header p { color: var(--text-secondary); max-width: 500px; margin: 0.5rem auto 0; font-size: 0.95rem; }
+
+        .v1 .findings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 2rem 0; }
+        .v1 .finding-card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-light); border-radius: 16px; padding: 1.5rem; transition: all 0.25s ease; }
+        .v1 .finding-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.06); }
+        .v1 .finding-number { width: 28px; height: 28px; background: rgba(0,0,0,0.04); color: var(--text-muted); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.75rem; margin-bottom: 1rem; }
+        .v1 .finding-card.positive .finding-number { background: rgba(45, 106, 79, 0.08); color: var(--chefkoch-green); }
+        .v1 .finding-card h4 { font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+        .v1 .finding-card p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0; line-height: 1.6; }
+
+        .v1 .quote-box { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-light); border-left: 3px solid var(--text-muted); padding: 1.5rem; margin: 2rem 0; border-radius: 0 16px 16px 0; }
+        .v1 .quote-box.success { border-left-color: var(--chefkoch-green); }
+        .v1 .quote-box blockquote { font-family: 'Spectral', Georgia, serif; font-style: italic; font-size: 1rem; color: var(--text-secondary); margin-bottom: 0.5rem; line-height: 1.7; }
+        .v1 .quote-box cite { font-size: 0.75rem; color: var(--text-muted); font-style: normal; }
+
+        .v1 .insight-box { background: var(--chefkoch-green-light); border: 1px solid rgba(74, 222, 128, 0.25); color: var(--text-primary); padding: 2.5rem; border-radius: 20px; margin: 2.5rem 0; }
+        .v1 .insight-box h3 { color: var(--text-primary); margin-bottom: 0.75rem; font-weight: 600; }
+        .v1 .insight-box p { color: var(--text-secondary); margin-bottom: 0; font-size: 0.95rem; }
+        .v1 .insight-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--chefkoch-green-dark); margin-bottom: 0.75rem; display: block; font-family: 'Inter', sans-serif; }
+
+        .v1 .strategy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 2rem 0; }
+        .v1 .strategy-card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-light); border-radius: 16px; padding: 1.5rem; transition: all 0.25s ease; }
+        .v1 .strategy-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.06); }
+        .v1 .strategy-icon { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.75rem; background: rgba(0,0,0,0.04); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .v1 .strategy-card h4 { font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+        .v1 .strategy-card p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0; line-height: 1.6; }
+
+        .v1 .dual-strategy { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
+        .v1 .dual-card { border-radius: 20px; padding: 2rem; }
+        .v1 .dual-card.viral { background: #1a1a1a; color: white; }
+        .v1 .dual-card.utility { background: var(--chefkoch-green-light); border: 1px solid rgba(74, 222, 128, 0.2); color: var(--text-primary); }
+        .v1 .dual-card h4 { font-family: 'Inter', sans-serif; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem; }
+        .v1 .dual-card.viral p { color: rgba(255,255,255,0.75); font-size: 0.85rem; }
+        .v1 .dual-card.utility p { color: var(--text-secondary); font-size: 0.85rem; }
+        .v1 .dual-card ul { list-style: none; margin-top: 1rem; }
+        .v1 .dual-card.viral li { padding: 0.25rem 0; color: rgba(255,255,255,0.7); font-size: 0.8rem; }
+        .v1 .dual-card.utility li { padding: 0.25rem 0; color: var(--text-secondary); font-size: 0.8rem; }
+
+        .v1 .roadmap { margin: 2rem 0; }
+        .v1 .roadmap-item { display: flex; gap: 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--border-light); }
+        .v1 .roadmap-item:last-child { border-bottom: none; }
+        .v1 .phase-label { font-size: 0.6rem; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
+        .v1 .phase-name { font-weight: 500; font-size: 0.85rem; }
+        .v1 .roadmap-content h4 { font-family: 'Inter', sans-serif; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem; }
+        .v1 .roadmap-content p { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0; }
+
+        .v1 .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
+        .v1 .biz-card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-light); border-radius: 16px; padding: 1.5rem; }
+        .v1 .biz-card h4 { font-family: 'Inter', sans-serif; font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem; }
+        .v1 .biz-card ul { list-style: none; }
+        .v1 .biz-card li { padding: 0.35rem 0; padding-left: 1rem; position: relative; font-size: 0.85rem; color: var(--text-secondary); }
+        .v1 .biz-card li::before { content: ''; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; background: var(--text-muted); border-radius: 50%; transform: translateY(-50%); }
+
+        .v1 .rating-display { display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0; }
+        .v1 .rating-stars { font-size: 1.25rem; color: var(--text-muted); }
+        .v1 .rating-text { font-size: 1.5rem; font-weight: 600; color: var(--text-primary); }
+
+        .v1 .legacy-link { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--border-light); border-radius: 16px; padding: 1.5rem; margin: 2rem 0; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+        .v1 .legacy-link h4 { font-family: 'Inter', sans-serif; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem; }
+        .v1 .legacy-link p { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0; }
+        .v1 .legacy-btn { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--chefkoch-green); color: #fff; padding: 0.625rem 1.25rem; border-radius: 100px; text-decoration: none; font-weight: 500; font-size: 0.8rem; transition: all 0.2s; }
+        .v1 .legacy-btn:hover { background: var(--chefkoch-green-dark); }
+
+        .v1 footer { background: var(--bg-light); border-top: 1px solid var(--border-light); color: var(--text-primary); padding: 2.5rem 0; text-align: center; }
+        .v1 footer p { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0; }
+
+        @media (max-width: 768px) {
+            .v1 .strategy-grid, .v1 .dual-strategy, .v1 .biz-grid { grid-template-columns: 1fr; }
+            .v1 .roadmap-item { flex-direction: column; gap: 0.5rem; }
+            .v1 .legacy-link { flex-direction: column; text-align: center; }
+            .image-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ============================================
+           VARIANT 2: MAGAZIN-STYLE (Clean Paper)
+           ============================================ */
+        .v2 { padding-top: 56px; font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.8; color: var(--text-primary); }
+        .v2 .container { max-width: 720px; margin: 0 auto; padding: 0 2rem; }
+        .v2 .paper-header { padding: 5rem 0 3rem; border-bottom: 1px solid #e0e0e0; margin-bottom: 3rem; }
+        .v2 .paper-meta { font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.5rem; }
+        .v2 h1 { font-size: 2.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+        .v2 .paper-subtitle { font-size: 1.15rem; color: #555; font-weight: 400; }
+
+        .v2 .toc { background: #f8f9fa; padding: 2rem; border-radius: 8px; margin-bottom: 3rem; }
+        .v2 .toc-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 1rem; }
+        .v2 .toc ul { list-style: none; }
+        .v2 .toc li { padding: 0.4rem 0; font-size: 0.95rem; }
+        .v2 .toc a { color: #333; text-decoration: none; }
+        .v2 .toc a:hover { color: var(--chefkoch-green); }
+        .v2 .toc .chapter-num { color: var(--chefkoch-green); font-weight: 600; margin-right: 0.75rem; }
+
+        .v2 .chapter { margin-bottom: 4rem; }
+        .v2 .chapter-header { margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid var(--chefkoch-green); }
+        .v2 .chapter-number { font-size: 0.8rem; font-weight: 700; color: var(--chefkoch-green); text-transform: uppercase; letter-spacing: 1px; }
+        .v2 h2 { font-size: 1.75rem; font-weight: 700; margin-top: 0.5rem; }
+        .v2 h3 { font-size: 1.2rem; font-weight: 600; margin: 2rem 0 1rem; color: #333; }
+        .v2 p { margin-bottom: 1.25rem; color: #333; }
+
+        .v2 .highlight { background: linear-gradient(to bottom, transparent 60%, rgba(57, 136, 68, 0.15) 60%); padding: 0 2px; }
+        .v2 .key-point { border-left: 3px solid var(--chefkoch-green); padding-left: 1.25rem; margin: 1.5rem 0; color: #444; }
+        .v2 .warning-point { border-left: 3px solid var(--warning-red); padding-left: 1.25rem; margin: 1.5rem 0; background: #fffafa; padding: 1rem 1.25rem; border-radius: 0 6px 6px 0; }
+        .v2 blockquote { font-style: italic; color: #555; border-left: 3px solid #ddd; padding-left: 1.25rem; margin: 1.5rem 0; }
+        .v2 blockquote cite { display: block; font-size: 0.85rem; color: #888; font-style: normal; margin-top: 0.5rem; }
+
+        .v2 .data-list { list-style: none; margin: 1.5rem 0; }
+        .v2 .data-list li { padding: 0.6rem 0; border-bottom: 1px solid #eee; display: flex; gap: 1rem; }
+        .v2 .data-list .label { font-weight: 600; min-width: 140px; color: #555; }
+        .v2 .data-list .value { color: #333; }
+
+        .v2 .comparison-table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; font-size: 0.95rem; }
+        .v2 .comparison-table th { text-align: left; padding: 0.75rem; background: #f5f5f5; font-weight: 600; border-bottom: 2px solid #ddd; }
+        .v2 .comparison-table td { padding: 0.75rem; border-bottom: 1px solid #eee; vertical-align: top; }
+        .v2 .old { color: var(--warning-red); }
+        .v2 .new { color: var(--chefkoch-green); }
+
+        .v2 .features-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .v2 .feature-item h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .v2 .feature-item p { font-size: 0.9rem; color: #555; margin-bottom: 0; }
+
+        .v2 .phases { margin: 2rem 0; }
+        .v2 .phase { display: flex; gap: 1.5rem; padding: 1.25rem 0; border-bottom: 1px solid #eee; }
+        .v2 .phase-num { font-weight: 700; color: var(--chefkoch-green); font-size: 0.9rem; min-width: 70px; }
+        .v2 .phase-content h4 { font-weight: 600; margin-bottom: 0.25rem; }
+        .v2 .phase-content p { font-size: 0.95rem; color: #555; margin-bottom: 0; }
+
+        .v2 .conclusion-box { background: var(--chefkoch-green); color: white; padding: 2rem; border-radius: 8px; margin: 2rem 0; }
+        .v2 .conclusion-box h3 { color: white; margin-top: 0; }
+        .v2 .conclusion-box p { color: rgba(255,255,255,0.9); margin-bottom: 0; }
+
+        .v2 .paper-footer { margin-top: 4rem; padding: 2rem 0; border-top: 1px solid #e0e0e0; text-align: center; color: #888; font-size: 0.9rem; }
+        .v2 .cta-link { display: inline-block; margin-top: 1rem; color: var(--chefkoch-green); text-decoration: none; font-weight: 500; }
+        .v2 .cta-link:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            .v2 .features-list { grid-template-columns: 1fr; }
+            .v2 h1 { font-size: 2rem; }
+            .v2 .phase { flex-direction: column; gap: 0.5rem; }
+        }
+
+        /* ============================================
+           VARIANT 3: SLIDE-DECK (Full-Screen)
+           ============================================ */
+        .v3 { padding-top: 60px; font-family: 'Inter', sans-serif; }
+
+        .v3 .slide-nav { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 0.5rem; background: rgba(0,0,0,0.8); padding: 0.75rem 1rem; border-radius: 50px; z-index: 100; }
+        .v3 .slide-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.2s; }
+        .v3 .slide-dot:hover { background: rgba(255,255,255,0.6); }
+        .v3 .slide-dot.active { background: var(--chefkoch-green); width: 24px; border-radius: 5px; }
+
+        .v3 .slide-counter { position: fixed; bottom: 2rem; right: 2rem; font-size: 0.85rem; color: #888; z-index: 100; }
+
+        .v3 .slide-arrows { position: fixed; bottom: 2rem; left: 2rem; display: flex; gap: 0.5rem; z-index: 100; }
+        .v3 .slide-arrow { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.1); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; color: #555; transition: all 0.2s; }
+        .v3 .slide-arrow:hover { background: var(--chefkoch-green); color: white; }
+
+        .v3 .slide { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 4rem 2rem; }
+        .v3 .slide:nth-child(even) { background: var(--bg-section); }
+        .v3 .slide-content { max-width: 900px; width: 100%; }
+        .v3 .slide-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--chefkoch-green); margin-bottom: 1rem; }
+
+        .v3 h1 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; }
+        .v3 h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; line-height: 1.2; margin-bottom: 1.5rem; }
+        .v3 .slide-subtitle { font-size: 1.25rem; color: var(--text-secondary); max-width: 600px; }
+        .v3 .slide-text { font-size: 1.1rem; line-height: 1.8; color: var(--text-secondary); max-width: 650px; }
+
+        .v3 .big-number { font-size: 5rem; font-weight: 800; color: var(--chefkoch-green); line-height: 1; margin-bottom: 1rem; }
+
+        .v3 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2rem; }
+        .v3 .stat-item { text-align: center; }
+        .v3 .stat-value { font-size: 3rem; font-weight: 800; color: var(--chefkoch-green); }
+        .v3 .stat-label { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem; }
+
+        .v3 .quote-slide { background: var(--warning-bg) !important; }
+        .v3 .big-quote { font-size: clamp(1.3rem, 2.5vw, 1.75rem); font-style: italic; line-height: 1.5; color: var(--text-secondary); max-width: 700px; position: relative; padding-left: 2rem; }
+        .v3 .big-quote::before { content: '"'; position: absolute; left: 0; top: -0.5rem; font-size: 4rem; color: var(--warning-red); font-style: normal; line-height: 1; }
+
+        .v3 .quote-rating { display: flex; align-items: center; gap: 1rem; margin-top: 2rem; }
+        .v3 .quote-rating .stars { font-size: 2rem; color: var(--warning-red); }
+        .v3 .quote-rating .text { font-size: 1.5rem; font-weight: 700; color: var(--warning-red); }
+
+        .v3 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; }
+        .v3 .col-card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .v3 .col-card.dark { background: #1a1a2e; color: white; }
+        .v3 .col-card.green { background: var(--chefkoch-green); color: white; }
+        .v3 .col-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
+        .v3 .col-card p { font-size: 1rem; opacity: 0.9; margin-bottom: 0; }
+        .v3 .col-card ul { list-style: none; margin-top: 1rem; }
+        .v3 .col-card li { padding: 0.4rem 0; font-size: 0.95rem; opacity: 0.85; }
+
+        .v3 .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 2rem; }
+        .v3 .feature-card { background: white; padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--chefkoch-green); }
+        .v3 .feature-card .icon { font-size: 2rem; margin-bottom: 0.75rem; }
+        .v3 .feature-card h4 { font-weight: 600; margin-bottom: 0.5rem; }
+        .v3 .feature-card p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0; }
+
+        .v3 .timeline { margin-top: 2rem; }
+        .v3 .timeline-item { display: flex; gap: 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--border-light); }
+        .v3 .timeline-phase { font-weight: 700; color: var(--chefkoch-green); min-width: 80px; }
+        .v3 .timeline-content h4 { font-weight: 600; margin-bottom: 0.25rem; }
+        .v3 .timeline-content p { color: var(--text-secondary); margin-bottom: 0; }
+
+        .v3 .cta-slide { background: var(--chefkoch-green) !important; color: white; text-align: center; }
+        .v3 .cta-slide h2 { color: white; }
+        .v3 .cta-slide .slide-subtitle { color: rgba(255,255,255,0.85); margin: 0 auto 2rem; }
+        .v3 .cta-btn { display: inline-block; background: white; color: var(--chefkoch-green); padding: 1rem 2rem; border-radius: 8px; text-decoration: none; font-weight: 600; transition: transform 0.2s; }
+        .v3 .cta-btn:hover { transform: scale(1.05); }
+
+        .v3 .slide-image {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .v3 .stat-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+            .v3 .two-col, .v3 .feature-grid { grid-template-columns: 1fr; }
+            .v3 .slide-nav { display: none; }
+            .v3 .timeline-item { flex-direction: column; gap: 0.5rem; }
+            .switcher-buttons { flex-wrap: wrap; }
+            .variant-switcher { padding: 0.5rem 1rem; }
+        }
+
+        /* ============================================
+           TUTORIAL MODAL (Glass Style)
+           ============================================ */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 1;
+            transition: opacity 0.4s ease;
+        }
+        .tutorial-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .tutorial-modal {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 24px;
+            max-width: 480px;
+            width: 100%;
+            padding: 2.5rem;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.1);
+            transform: scale(1) translateY(0);
+            transition: transform 0.4s ease;
+        }
+        .tutorial-overlay.hidden .tutorial-modal {
+            transform: scale(0.98) translateY(10px);
+        }
+        .tutorial-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .tutorial-icon {
+            display: none;
+        }
+        .tutorial-header h2 {
+            font-family: 'Spectral', Georgia, serif;
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+        .tutorial-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .tutorial-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .tutorial-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: rgba(255, 255, 255, 0.6);
+        }
+        .tutorial-option:hover {
+            border-color: var(--chefkoch-green);
+            background: var(--chefkoch-green-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(74, 222, 128, 0.1);
+        }
+        .tutorial-option:hover .tutorial-option-icon {
+            background: var(--chefkoch-green);
+            color: #fff;
+        }
+        .tutorial-option-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            background: rgba(0, 0, 0, 0.04);
+        }
+        .tutorial-option:nth-child(1) .tutorial-option-icon { background: rgba(0, 0, 0, 0.04); }
+        .tutorial-option:nth-child(2) .tutorial-option-icon { background: rgba(0, 0, 0, 0.04); }
+        .tutorial-option:nth-child(3) .tutorial-option-icon { background: rgba(0, 0, 0, 0.04); }
+        .tutorial-option-content h4 {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.125rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+        .tutorial-option-content p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+        .tutorial-footer {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .tutorial-btn {
+            flex: 1;
+            padding: 0.75rem 1.25rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        .tutorial-btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: var(--text-secondary);
+        }
+        .tutorial-btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.04);
+            border-color: rgba(0, 0, 0, 0.15);
+        }
+        .tutorial-btn-primary {
+            background: var(--chefkoch-green);
+            color: #fff;
+            font-weight: 500;
+        }
+        .tutorial-btn-primary:hover {
+            background: var(--chefkoch-green-dark);
+        }
+        @media (max-width: 500px) {
+            .tutorial-modal { padding: 1.5rem; }
+            .tutorial-option { padding: 0.875rem 1rem; }
+            .tutorial-footer { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TUTORIAL MODAL -->
+<div class="tutorial-overlay" id="tutorialOverlay">
+    <div class="tutorial-modal">
+        <div class="tutorial-header">
+            <h2>3 Ansichten verfügbar</h2>
+            <p>Wie möchtest du die Analyse lesen?</p>
+        </div>
+        <div class="tutorial-options">
+            <div class="tutorial-option" onclick="selectVariantAndClose(1)">
+                <div class="tutorial-option-icon">1</div>
+                <div class="tutorial-option-content">
+                    <h4>Original</h4>
+                    <p>Karten-Layout</p>
+                </div>
+            </div>
+            <div class="tutorial-option" onclick="selectVariantAndClose(2)">
+                <div class="tutorial-option-icon">2</div>
+                <div class="tutorial-option-content">
+                    <h4>Blog</h4>
+                    <p>Lese-Format</p>
+                </div>
+            </div>
+            <div class="tutorial-option" onclick="selectVariantAndClose(3)">
+                <div class="tutorial-option-icon">3</div>
+                <div class="tutorial-option-content">
+                    <h4>Slides</h4>
+                    <p>Prasentation</p>
+                </div>
+            </div>
+        </div>
+        <div class="tutorial-footer">
+            <button class="tutorial-btn tutorial-btn-primary" onclick="closeTutorial()" style="width: 100%;">Los geht's</button>
+        </div>
+    </div>
+</div>
+
+<!-- VARIANT SWITCHER -->
+<div class="variant-switcher">
+    <span class="switcher-label" style="font-family: 'Spectral', Georgia, serif; font-style: italic; font-size: 1.1rem; letter-spacing: 0; text-transform: none; font-weight: 400;">Chefkoch 3.0</span>
+    <div class="switcher-buttons">
+        <button class="switcher-btn active" onclick="showVariant(1)">Original</button>
+        <button class="switcher-btn" onclick="showVariant(2)">Blog</button>
+        <button class="switcher-btn" onclick="showVariant(3)">Slides</button>
+    </div>
+</div>
+
+<!-- ============================================
+     VARIANT 1: ORIGINAL (Card-Style)
+     ============================================ -->
+<div class="variant-container v1 active" id="variant-1">
+    <section class="hero">
+        <div class="container">
+            <span class="hero-tag">Strategy Deck</span>
+            <h1>Von der Halluzination<br>zur Präzision</h1>
+            <p class="hero-subtitle">Der strategische Pivot zu Chefkoch 3.0: Vom experimentellen Prototypen zum skalierbaren Ökosystem - warum reine Generierung im Massenmarkt scheitert und wie hybride Intelligenz gewinnt.</p>
+        </div>
+    </section>
+
+    <!-- Hero Image - KI in der Küche -->
+    <section style="padding: 2rem 1rem; background: var(--bg-light);">
+        <figure class="content-image animate-on-scroll" style="margin: 0; max-width: 750px; margin-left: auto; margin-right: auto;">
+            <img src="Bilder/ai.png" alt="KI-Roboter als intelligenter Küchenhelfer" style="width: 100%; display: block; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.1);">
+        </figure>
+    </section>
+
+    <!-- STATUS BANNER -->
+    <section style="padding: 2rem 0 0;">
+        <div class="container">
+            <div class="status-banner">
+                <div class="status-icon">!</div>
+                <div class="status-content">
+                    <h4>Status: Chefkoch kontaktiert</h4>
+                    <p>Wir haben die Chefkoch GmbH bezuglich dieser Strategie angeschrieben und warten aktuell auf eine Rückmeldung.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="part-header">
+        <div class="container">
+            <span class="part-number">Teil 1</span>
+            <h2>Das Experiment & Die Grenzen der Generierung</h2>
+            <p>Warum der "AI-First" Ansatz scheiterte und was wir daraus gelernt haben</p>
+        </div>
+    </div>
+
+    <section>
+        <div class="container">
+            <span class="section-tag">Der Ausgangspunkt</span>
+            <h2>Das Experiment "Chefkoch 2.0"</h2>
+
+            <p><strong>Das Setup:</strong> Um die Zukunft von Chefkoch zu simulieren, haben wir die bestehende Plattform komplett nachgebaut und radikal "AI-First" gedacht. Das Ziel war es, die Grenzen der generativen KI im Kulinarik-Bereich auszuloten.</p>
+
+            <div class="findings-grid">
+                <div class="finding-card positive">
+                    <div class="finding-number">1</div>
+                    <h4>Generierung statt Suche</h4>
+                    <p>Anstatt eine Datenbank zu durchsuchen, generierte die KI komplett neue Rezepte basierend auf einem vereinfachten Prompt-Interface. Der Nutzer beschrieb, was er kochen wollte, und die KI erfand ein passendes Rezept.</p>
+                </div>
+                <div class="finding-card positive">
+                    <div class="finding-number">2</div>
+                    <h4>Health Coach Extension</h4>
+                    <p>Eine Chrome-Erweiterung, die beliebige Webseiten analysiert und automatisch Kalorien sowie Nährwerte trackt. Die Vision: Nahtlose Integration in den digitalen Alltag des Nutzers.</p>
+                </div>
+                <div class="finding-card positive">
+                    <div class="finding-number">3</div>
+                    <h4>AI Mentoren</h4>
+                    <p>Vier Personlichkeiten - Jamie Oliver, Gordon Ramsay, Oma Gulseren und Yotam Ottolenghi - gaben personalisiertes Feedback zu Rezepten und sollten emotionale Bindung schaffen.</p>
+                </div>
+            </div>
+
+            <div class="insight-box">
+                <span class="insight-label">Die Hypothese</span>
+                <h3>Maximale kreative Freiheit durch KI</h3>
+                <p>Nutzer wollen maximale kreative Freiheit und emotionale Ansprache durch virtuelle Stars. Die KI soll nicht nur Werkzeug sein, sondern Inspirationsquelle und persönlicher Koch-Mentor.</p>
+            </div>
+
+            <div class="legacy-link">
+                <div>
+                    <h4>Chefkoch 2.0 Prototyp</h4>
+                    <p>Den ursprunglichen AI-First Prototypen selbst erleben und verstehen, warum er scheiterte.</p>
+                </div>
+                <a href="https://lahlulli.cloud/content/projekte/chefkoch/index.html" class="legacy-btn">Demo ansehen</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-alt">
+        <div class="container">
+            <span class="section-tag">Der Realitats-Check</span>
+            <h2>Marktforschungsergebnisse: UX & Logik</h2>
+            <p>Wir haben den Prototypen einem qualitativen Nutzertest unterzogen. Die Ergebnisse zeigen gravierende Mangel in der reinen KI-Logik, die uns zum fundamentalen Umdenken gezwungen haben.</p>
+
+            <div class="findings-grid">
+                <div class="finding-card">
+                    <div class="finding-number">1</div>
+                    <h4>Visuelle Diskrepanz</h4>
+                    <p>Nutzer berichteten von falschen Deklarationen. Ein Gericht namens "Chocolate Dream" enthielt keine Schokolade, "High Protein Bowls" wurden falschlicherweise als "Sussigkeit" klassifiziert. Die KI verstand den semantischen Zusammenhang nicht.</p>
+                </div>
+                <div class="finding-card">
+                    <div class="finding-number">2</div>
+                    <h4>Halluzinationen</h4>
+                    <p>Auf die Anfrage nach einem Tofu-Rezept antwortete der Jamie-Bot mit Tipps zur Herstellung einer Fleisch-Lasagne und gab kryptische Code-Schnipsel aus. Klassische KI-Halluzination mit potenziell gefährlichen Folgen fürAllergiker.</p>
+                </div>
+                <div class="finding-card">
+                    <div class="finding-number">3</div>
+                    <h4>Groteske UX</h4>
+                    <p>Ladebildschirme zeigten irritierende Spruche wie "Jesiden essen keinen Kopfsalat" oder "Kaffee wurde von Ziegen entdeckt". Diese vermeintlich witzigen Fun-Facts wurden von Nutzern als grotesk und unprofessionell empfunden.</p>
+                </div>
+            </div>
+
+            <h3>Das "Slop"-Problem: Emotionalitat ohne Nutzen</h3>
+            <p>Die AI-Mentoren wurden nicht als hilfreich, sondern als "geschwatzig" und "schwulstig" wahrgenommen. Statt praktischer Tipps lieferten sie leere Phrasen.</p>
+
+            <div class="quote-box">
+                <blockquote>"Der Ahornsirup tanzt wie ein sanftes Licht auf der Zunge... spure deine kraftvolle Absicht, die Natur pur zu ehren."</blockquote>
+                <cite>- Ottolenghi-Bot auf die Bitte, Zucker zu reduzieren. Praktischer Nutzen: Null.</cite>
+            </div>
+
+            <div class="rating-display">
+                <span class="rating-stars">&#9733;&#9734;&#9734;&#9734;&#9734;</span>
+                <span class="rating-text">1 von 5</span>
+            </div>
+
+            <div class="quote-box">
+                <blockquote>"Beim Betrachten dieser Website fuhlte ich mich, als hatte ich unter starkem Cannabiseinfluss ein Kochbuch gelesen, das durchs Wasser gezogen wurde."</blockquote>
+                <cite>- Nutzerfeedback aus dem qualitativen Test. Das vernichtende Urteil bringt das Problem auf den Punkt.</cite>
+            </div>
+
+            <!-- RESEARCH SECTION -->
+            <div class="research-section">
+                <h3>Forschungsmaterialien</h3>
+                <p style="margin-bottom: 1rem; font-size: 0.95rem; color: var(--text-secondary);">Die vollstandigen Fragebogen und Ergebnisse unserer Marktforschung zum Download:</p>
+                <div class="research-grid">
+                    <a href="anlage/Fragebogen-zur-Website.pdf" class="research-card" target="_blank">
+                        <div class="pdf-icon">PDF</div>
+                        <div>
+                            <h4>Fragebogen</h4>
+                            <p>Fragebogen zur Website-Evaluation</p>
+                        </div>
+                    </a>
+                    <a href="anlage/Fragebogen-zur-Website-1.pdf" class="research-card" target="_blank">
+                        <div class="pdf-icon">PDF</div>
+                        <div>
+                            <h4>Fragebogen (2)</h4>
+                            <p>Weitere Nutzerbefragung</p>
+                        </div>
+                    </a>
+                    <a href="anlage/Feedback-zu-Website.pdf" class="research-card" target="_blank">
+                        <div class="pdf-icon">PDF</div>
+                        <div>
+                            <h4>Nutzer-Feedback</h4>
+                            <p>Gesammeltes Feedback zur Website</p>
+                        </div>
+                    </a>
+                    <a href="anlage/Forschungsfragen.pdf" class="research-card" target="_blank">
+                        <div class="pdf-icon">PDF</div>
+                        <div>
+                            <h4>Forschungsfragen</h4>
+                            <p>Methodische Grundlagen der Studie</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <span class="section-tag">Lessons Learned</span>
+            <h2>Der Pivot: Von Generation zu RAG</h2>
+
+            <p><strong>Die zentrale Erkenntnis:</strong> Reine Generierung ("Pure GenAI") ist füreine Utility-Plattform zu riskant. Nutzer suchen beim Kochen keine poetischen Halluzinationen, sondern <strong>Gelinggarantie</strong>. Ein falsch generiertes Rezept kann nicht nur geschmacklich enttäuschen, sondern bei Allergikern lebensgefährlich sein.</p>
+
+            <p><strong>Die Konsequenz:</strong> Wir verwerfen die Vision der Personalisierung nicht, aber wir ändern die Technologie radikal. Das neue Paradigma: Wir wechseln von <em>Generation</em> (Erfinden) zu <em>RAG - Retrieval Augmented Generation</em> (Veredeln).</p>
+
+            <div class="insight-box">
+                <span class="insight-label">Neues Paradigma</span>
+                <h3>KI als intelligenter Bibliothekar</h3>
+                <p>Wir nutzen die KI nicht mehr als kreativen Koch, der neue Rezepte erfindet, sondern als intelligenten Bibliothekar, der unseren riesigen Datenschatz von 370.000 verifizierten Rezepten kuratiert und personalisiert. Die KI kombiniert bewahrtes Wissen - sie erfindet nichts Neues.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chefkoch Plus Image -->
+    <section style="padding: 2rem 0; background: var(--bg-light);">
+        <div class="container">
+            <figure class="content-image animate-on-scroll" style="margin: 0;">
+                <img src="Bilder/chefkoch-plus.jpg" alt="Chefkoch Plus - Das neue Premium-Erlebnis" style="max-width: 800px; width: 100%; margin: 0 auto; display: block; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.1);">
+            </figure>
+        </div>
+    </section>
+
+    <div class="part-header">
+        <div class="container">
+            <span class="part-number">Teil 2</span>
+            <h2>Die Strategie Chefkoch 3.0</h2>
+            <p>Vom passiven Rezept-Archiv zum aktiven "Health & Convenience"-Ökosystem</p>
+        </div>
+    </div>
+
+    <section>
+        <div class="container">
+            <span class="section-tag">Executive Summary</span>
+            <h2>Vom Archiv zum kulinarischen Betriebssystem</h2>
+
+
+            <p>Die digitale Kulinarik-Landschaft wandelt sich fundamental vom Web 2.0 (statische Datenbanken) zum Web 3.0 (KI-Assistenten). Fur Chefkoch mit seinen <strong>20 Millionen aktiven Nutzern</strong> ist das Chance und existenzielles Risiko zugleich.</p>
+
+            <h3>Die finanzielle Realitat: Das Dilemma des Marktführers</h3>
+            <p>Um die Notwendigkeit einer Transformation zu verstehen, muss man Chefkoch als Asset im Portfolio der RTL Group betrachten. Das historische Geschäftsmodell - Maximierung von Page Impressions fürDisplay-Werbung - erodiert rapide:</p>
+
+            <ul style="margin: 1rem 0 1.5rem 1.5rem; color: var(--text-secondary);">
+                <li>Der "Tausend-Kontakt-Preis" (TKP) steht unter Druck</li>
+                <li>Ad-Blocker-Nutzung steigt kontinuierlich</li>
+                <li>Mediennutzung verschiebt sich zu Social Media und Kurzvideos</li>
+                <li>Wettbewerber wie <strong>Samsung Food</strong> drangen mit aggressiven Hardware-Strategien in den Markt</li>
+            </ul>
+
+            <div class="quote-box success">
+                <blockquote>Wenn der Kühlschrank Rezepte vorschlagt, wird die Website obsolet. Chefkoch muss seine proprietare Datenhoheit nutzen, um mittels RAG und Computer Vision neue, hochmargige Erlosstrome (SaaS, Abos) zu erschliessen.</blockquote>
+            </div>
+
+            <h3>Das Asset "Community & Daten"</h3>
+            <p>Wir besitzen einen Schatz von <strong>370.000 Rezepten</strong>. Doch der wahre Wert liegt in den Metadaten der Community: Millionen von Bewertungen, Kommentaren und Variationen. Das Problem: Ein Großteil des Contents ("Legacy Rezepte") hat keine oder schlechte Bilder.</p>
+
+            <p><strong>Die Lösung:</strong> Wir nutzen Image-Gen-AI (Stable Diffusion mit LoRA-Training), um diesen Schatz visuell zu heben. Wir generieren fotorealistische Bilder füralte Rezepte, um sie füreine Instagram-gepragte Zielgruppe wieder attraktiv zu machen.</p>
+        </div>
+    </section>
+
+    <section class="section-alt">
+        <div class="container">
+            <span class="section-tag">Strategische Dualitat</span>
+            <h2>Die zwei Gesichter der KI</h2>
+            <p>Wir haben aus dem "Cannabis-Feedback" gelernt: Skurrile Ergebnisse nerven im Alltag, aber sie unterhalten auf Social Media. Die Lösung ist eine strategische Trennung:</p>
+
+            <div class="dual-strategy">
+                <div class="dual-card viral">
+                    <h4>Viral Mode - Der Spielplatz</h4>
+                    <p>Isolierte "verrückte" KI in einem "Experimental Mode". User konnen absichtlich absurde Dinge generieren ("Sushi aus Leberwurst").</p>
+                    <ul>
+                        <li>Virales Potenzial fürTikTok/Instagram</li>
+                        <li>Kuratiertes Bizarre als GenZ-Marketing-Tool</li>
+                        <li>Strikt getrennt vom seriosen Koch-Alltag</li>
+                        <li>"Slop Content" wird zur Marketing-Ressource</li>
+                    </ul>
+                </div>
+                <div class="dual-card utility">
+                    <h4>Utility Mode - Die Gelinggarantie</h4>
+                    <p>RAG-basiert: Die KI erfindet hier nichts, sondern kombiniert intelligent unser verifiziertes Datenbank-Wissen.</p>
+                    <ul>
+                        <li>Gelinggarantie durch erprobte Rezepte</li>
+                        <li>Chatbot-Flexibilitat ("Ich habe nur 3 Zutaten")</li>
+                        <li>Sicherheit fürAllergiker und Diabetiker</li>
+                        <li>Vertrauen vor Kreativitat</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <span class="section-tag">Kernfeatures</span>
+            <h2>Die funf Saulen von Chefkoch 3.0</h2>
+
+
+            <div class="strategy-grid">
+                <div class="strategy-card">
+                    <div class="strategy-icon">1</div>
+                    <h4>Deep Personalization</h4>
+                    <p>Das intelligente Geschmacksprofil: Das System lernt den "Food Fingerprint" des Nutzers. Es weiss: "Mag kein Koriander", "Versucht gerade Zucker zu reduzieren", "Kocht am Wochenende gerne aufwendig". Die klassische Suche hat ausgedient - der neue Standard ist der proaktive Assistent.</p>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-icon">2</div>
+                    <h4>Social AI Matching</h4>
+                    <p>Wir matchen Nutzer basierend auf ihrem Geschmacksprofil. "Zeige mir Koche, die den gleichen Geschmack haben wie ich." Dies fördert die Interaktion und bindet Nutzer emotional an die Plattform - starker als jeder Algorithmus.</p>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-icon">3</div>
+                    <h4>Health & Vision AI</h4>
+                    <p><strong>Snap-to-Track:</strong> Die Integration von Computer Vision ermöglicht es Nutzern, ihren Teller zu fotografieren. Die KI erkennt die Gerichte, gleicht sie mit der Rezeptdatenbank ab und trackt automatisch Nährwerte - präziser als MyFitnessPal, weil wir die Datenhoheit haben.</p>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-icon">4</div>
+                    <h4>DiGA-Pfad</h4>
+                    <p>Perspektivisch entwickeln wir zertifizierte Module fürdas Gesundheitswesen (App auf Rezept bei Adipositas), die von Krankenkassen erstattet werden. Wir verbinden medizinische Notwendigkeit mit "Taste Appeal" - eine einzigartige Marktposition.</p>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-icon">5</div>
+                    <h4>Logistik-Utopie: Der Autopilot</h4>
+                    <p>Der größte Hebel fürdas Geschäftsmodell. Der KI-Coach kennt den Geschmack, den Gesundheitsplan und (durch Smart-Home-Anbindung) die Vorräte des Nutzers. Er erstellt den Wochenplan autonom. Die Zutaten landen direkt im Warenkorb unseres Partners (z.B. REWE Lieferservice).</p>
+                </div>
+                <div class="strategy-card">
+                    <div class="strategy-icon">+</div>
+                    <h4>Die Chefkoch-Box</h4>
+                    <p>Der Nutzer muss nur noch "Bestellen" drücken - oder hat ein Abo, bei dem die "Chefkoch-Box" jeden Montag mit genau den richtigen Zutaten vor der Türsteht. Vom Informations-Lieferanten zum Logistik-Dienstleister.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Food Photography Image -->
+    <section style="padding: 2rem 0; background: var(--bg-light);">
+        <div class="container">
+            <figure class="content-image animate-on-scroll" style="margin: 0;">
+                <img src="Bilder/foto.jpg" alt="Nutzer fotografiert sein Essen für Snap-to-Track" style="max-width: 800px; width: 100%; margin: 0 auto; display: block; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.1);">
+            </figure>
+        </div>
+    </section>
+
+    <section class="section-alt">
+        <div class="container">
+            <span class="section-tag">Monetarisierung</span>
+            <h2>Transformation des Geschäftsmodells</h2>
+            <p>Wir bewegen uns weg von volatilen Werbeeinnahmen hin zu Recurring Revenue - einem planbaren, skalierbaren Geschäftsmodell.</p>
+
+            <div class="biz-grid">
+                <div class="biz-card">
+                    <h4>Chefkoch AI+ (6,99 Euro/Monat)</h4>
+                    <ul>
+                        <li><strong>Unlimited AI:</strong> Personalisierte Rezeptanpassung & Visualisierung durch LoRA-generierte Bilder</li>
+                        <li><strong>Health Coach:</strong> Visuelles Tracking, persönliche Ernährungsplane, Fortschrittsverfolgung</li>
+                        <li><strong>Logistik-Service:</strong> Automatische Warenkorb-Optimierung und Lieferflatrate (in Kooperation mit REWE)</li>
+                        <li><strong>Experimental Mode:</strong> Zugang zum "verrückten" KI-Spielplatz fürvirale Inhalte</li>
+                    </ul>
+                </div>
+                <div class="biz-card">
+                    <h4>B2B: Intent-Based Retail Media</h4>
+                    <ul>
+                        <li>Marken bieten nicht mehr auf Banner, sondern auf <strong>Lösungen im KI-Chat</strong></li>
+                        <li>Beispiel: "Ersetze Sahne durch Rama Cremefine" - kontextuelle Produktplatzierung mit echtem Mehrwert</li>
+                        <li>Höhere Conversion als Display-Ads, weil der Nutzer im Entscheidungsmoment erreicht wird</li>
+                        <li>Premium-Preise durch nachweisbaren ROI fürMarken</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <span class="section-tag">Implementierung</span>
+            <h2>Roadmap zur Transformation</h2>
+            <div class="roadmap">
+                <div class="roadmap-item">
+                    <div>
+                        <div class="phase-label">Phase 1</div>
+                        <div class="phase-name">Integration</div>
+                    </div>
+                    <div class="roadmap-content">
+                        <h4>Technische Grundlagen schaffen</h4>
+                        <p>Aufbau der Vektor-Datenbank fürRAG-Funktionalitat. Launch des "Beta Lab" fürPower-User, die die viralen Generierungsfunktionen testen. Erste LoRA-Modelle fürRezeptbilder trainieren.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div>
+                        <div class="phase-label">Phase 2</div>
+                        <div class="phase-name">Launch</div>
+                    </div>
+                    <div class="roadmap-content">
+                        <h4>Produktlaunch & Skalierung</h4>
+                        <p>Rollout der visuellen KI fürdas gesamte Rezept-Archiv. Start des "ChefGPT" Assistenten in der mobilen App. Einführung des Abo-Modells Chefkoch AI+.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div>
+                        <div class="phase-label">Phase 3</div>
+                        <div class="phase-name">Ökosystem</div>
+                    </div>
+                    <div class="roadmap-content">
+                        <h4>Volle Ökosystem-Integration</h4>
+                        <p>Tiefe Integration mit Retail-Partnern uber REWE API fürOne-Click-Fulfillment. Start der DiGA-Zertifizierungsstudien fürKrankenkassen-Erstattung. Smart-Home-Anbindung fürKühlschrank-Integration.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-alt">
+        <div class="container">
+            <span class="section-tag">Fazit</span>
+            <h2>Die Zukunft des Kochens ist hybrid</h2>
+
+
+            <p>Der Prototyp "Chefkoch 2.0" und sein Scheitern waren notwendig, um den richtigen Weg zu finden. Wir verteidigen unsere Marktführerschaft nicht durch reine Generierung, sondern durch <strong>kuratierte Datenintelligenz</strong>.</p>
+
+            <p>Indem wir die KI sowohl fürSpass & Viralitat (Marketing) als auch fürharte Logistik & Gesundheit (Produkt) nutzen, schaffen wir ein unverzichtbares "Kulinarisches Betriebssystem". Die Technologie ist reif. Das Marktpotenzial im Bereich E-Food und Digital Health ist riesig.</p>
+
+            <div class="insight-box">
+                <span class="insight-label">Kernbotschaft</span>
+                <h3>Die Technologie ist reif. Das Marktpotenzial ist riesig.</h3>
+                <p>Jetzt ist der Moment fürdie Investition in das kulinarische Betriebssystem der Zukunft. Chefkoch hat alle Assets: die Daten, die Community, die Marke. Was fehlt, ist der strategische Pivot - und der beginnt hier.</p>
+            </div>
+
+            <div class="legacy-link">
+                <div>
+                    <h4>Den gescheiterten Prototypen erleben</h4>
+                    <p>Verstehen Sie selbst, warum "Pure GenAI" nicht funktioniert - und warum dieser Pivot notwendig ist.</p>
+                </div>
+                <a href="https://lahlulli.cloud/content/projekte/chefkoch/index.html" class="legacy-btn">Chefkoch 2.0 Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p><strong>CHEFKOCH 3.0</strong> - Strategy Deck</p>
+            <p style="margin-top: 0.5rem;">2025 - Eine strategische Analyse</p>
+        </div>
+    </footer>
+</div>
+
+<!-- ============================================
+     VARIANT 2: MAGAZIN-STYLE (Clean Paper)
+     ============================================ -->
+<div class="variant-container v2" id="variant-2">
+    <div class="container">
+        <header class="paper-header">
+            <div class="paper-meta">Strategy Paper - Januar 2025</div>
+            <h1>Von der Halluzination zur Präzision</h1>
+            <p class="paper-subtitle">Der strategische Pivot zu Chefkoch 3.0 - Warum reine KI-Generierung im Massenmarkt scheitert und wie hybride Intelligenz gewinnt. Eine Analyse basierend auf realem Nutzer-Feedback und Marktforschung.</p>
+        </header>
+
+        <!-- STATUS BANNER -->
+        <div class="status-banner">
+            <div class="status-icon">!</div>
+            <div class="status-content">
+                <h4>Status: Chefkoch kontaktiert</h4>
+                <p>Wir haben die Chefkoch GmbH bezuglich dieser Strategie angeschrieben und warten aktuell auf eine Rückmeldung.</p>
+            </div>
+        </div>
+
+        <nav class="toc">
+            <div class="toc-title">Inhalt</div>
+            <ul>
+                <li><a href="#m-1"><span class="chapter-num">1</span>Das Experiment Chefkoch 2.0</a></li>
+                <li><a href="#m-2"><span class="chapter-num">2</span>Marktforschungsergebnisse: UX & Logik</a></li>
+                <li><a href="#m-3"><span class="chapter-num">3</span>Das "Slop"-Problem: Emotionalitat ohne Nutzen</a></li>
+                <li><a href="#m-4"><span class="chapter-num">4</span>Der Pivot: Von Generation zu RAG</a></li>
+                <li><a href="#m-5"><span class="chapter-num">5</span>Die Strategie Chefkoch 3.0</a></li>
+                <li><a href="#m-6"><span class="chapter-num">6</span>Kernfeatures & Roadmap</a></li>
+                <li><a href="#m-7"><span class="chapter-num">7</span>Monetarisierung & Fazit</a></li>
+            </ul>
+        </nav>
+
+        <article>
+            <section class="chapter" id="m-1">
+                <div class="chapter-header">
+                    <div class="chapter-number">Kapitel 1</div>
+                    <h2>Das Experiment Chefkoch 2.0</h2>
+                </div>
+
+                
+                <p>Um die Zukunft von Chefkoch zu simulieren, haben wir die bestehende Plattform komplett nachgebaut und radikal "AI-First" gedacht. Das Experiment sollte zeigen, ob generative KI die klassische Rezeptsuche vollstandig ersetzen kann.</p>
+
+                <p>Die zentrale Hypothese: Nutzer wollen <span class="highlight">maximale kreative Freiheit</span> und emotionale Ansprache durch virtuelle Stars. Die KI soll nicht nur Werkzeug sein, sondern Inspirationsquelle und persönlicher Koch-Mentor.</p>
+
+                <h3>Die Kern-Features des Prototyps</h3>
+                <ul class="data-list">
+                    <li><span class="label">Generierung statt Suche</span><span class="value">Anstatt eine Datenbank zu durchsuchen, generierte die KI komplett neue Rezepte basierend auf einem vereinfachten Prompt-Interface. Der Nutzer beschrieb, was er kochen wollte, und die KI erfand ein passendes Rezept von Grund auf.</span></li>
+                    <li><span class="label">Health Coach Extension</span><span class="value">Eine Chrome-Erweiterung, die beliebige Webseiten analysiert und automatisch Kalorien sowie Nährwerte trackt. Die Vision: nahtlose Integration in den digitalen Alltag.</span></li>
+                    <li><span class="label">AI Mentoren</span><span class="value">Vier Personlichkeiten - Jamie Oliver, Gordon Ramsay, Oma Gulseren und Yotam Ottolenghi - gaben personalisiertes Feedback zu Rezepten und sollten emotionale Bindung schaffen.</span></li>
+                </ul>
+
+                <p class="key-point">Der vollstandige Prototyp ist unter <a href="https://lahlulli.cloud/content/projekte/chefkoch/index.html" style="color: var(--chefkoch-green);">lahlulli.cloud/content/projekte/chefkoch</a> weiterhin einsehbar. Wir empfehlen einen Besuch, um die beschriebenen Probleme selbst zu erleben.</p>
+            </section>
+
+            <section class="chapter" id="m-2">
+                <div class="chapter-header">
+                    <div class="chapter-number">Kapitel 2</div>
+                    <h2>Marktforschungsergebnisse: UX & Logik</h2>
+                </div>
+
+                <p>Wir haben den Prototypen einem qualitativen Nutzertest unterzogen. Die Ergebnisse zeigen gravierende Mangel in der reinen KI-Logik, die weit uber "kleine Bugs" hinausgehen - sie offenbaren fundamentale Probleme des Ansatzes.</p>
+
+                <h3>Die drei Hauptprobleme</h3>
+
+                <div class="warning-point">
+                    <strong>Problem 1: Visuelle Diskrepanz</strong><br>
+                    Nutzer berichteten von falschen Deklarationen. Ein Gericht namens "Chocolate Dream" enthielt keine Schokolade, "High Protein Bowls" wurden falschlicherweise als "Sussigkeit" klassifiziert. Die KI verstand den semantischen Zusammenhang zwischen Name und Inhalt nicht - ein fundamentales Problem füreine Plattform, die Vertrauen aufbauen muss.
+                </div>
+
+                <div class="warning-point">
+                    <strong>Problem 2: Halluzinationen</strong><br>
+                    Auf die Anfrage nach einem Tofu-Rezept antwortete der Jamie-Bot mit Tipps zur Herstellung einer Fleisch-Lasagne und gab kryptische Code-Schnipsel aus. Dies ist nicht nur argerlich - fürVegetarier oder Allergiker kann es gefährlich sein. Eine Rezeptplattform, die Fleisch statt Tofu empfiehlt, verliert jegliches Vertrauen.
+                </div>
+
+                <div class="warning-point">
+                    <strong>Problem 3: Groteske UX</strong><br>
+                    Ladebildschirme zeigten irritierende Spruche wie "Jesiden essen keinen Kopfsalat" oder "Kaffee wurde von Ziegen entdeckt". Diese vermeintlich witzigen Fun-Facts wurden von Nutzern als grotesk, unprofessionell und teilweise beleidigend empfunden.
+                </div>
+            </section>
+
+            <section class="chapter" id="m-3">
+                <div class="chapter-header">
+                    <div class="chapter-number">Kapitel 3</div>
+                    <h2>Das "Slop"-Problem: Emotionalitat ohne Nutzen</h2>
+                </div>
+
+                <p>Die AI-Mentoren wurden nicht als hilfreich, sondern als "geschw<strong>atzig" und "schwulstig" wahrgenommen. Statt praktischer Tipps lieferten sie leere Phrasen - ein Phanomen, das in der KI-Community als "Slop" bekannt ist.</p>
+
+                <h3>Beispiel: Der Ottolenghi-Bot</h3>
+                <p>Auf die einfache Bitte eines Nutzers, den Zuckergehalt in einem Rezept zu reduzieren, antwortete der Ottolenghi-Bot:</p>
+
+                <blockquote>
+                    "Der Ahornsirup tanzt wie ein sanftes Licht auf der Zunge... spure deine kraftvolle Absicht, die Natur pur zu ehren."
+                    <cite>- Ottolenghi-Bot. Praktischer Nutzen dieser Antwort: Null.</cite>
+                </blockquote>
+
+                <p>Der Nutzer wollte wissen, ob er den Zucker halbieren kann oder welchen Ersatz er verwenden sollte. Stattdessen erhielt er Lyrik. Diese Art von "Slop Content" zerstort das Vertrauen in KI-Assistenten nachhaltig.</p>
+
+                <h3>Das vernichtende Urteil</h3>
+                <p>Die Gesamtbewertung des Prototyps lag bei <strong style="color: var(--warning-red);">1 von 5 Sternen</strong>. Das Nutzerfazit bringt das Problem auf den Punkt:</p>
+
+                <blockquote>
+                    "Beim Betrachten dieser Website fuhlte ich mich, als hatte ich unter starkem Cannabiseinfluss ein Kochbuch gelesen, das durchs Wasser gezogen wurde."
+                    <cite>- Anonymes Nutzerfeedback aus dem qualitativen Test</cite>
+                </blockquote>
+
+                <!-- RESEARCH SECTION -->
+                <div class="research-section" style="margin-top: 2rem;">
+                    <h3>Forschungsmaterialien</h3>
+                    <p style="margin-bottom: 1rem; font-size: 0.95rem; color: var(--text-secondary);">Die vollstandigen Fragebogen und Ergebnisse unserer Marktforschung:</p>
+                    <div class="research-grid">
+                        <a href="anlage/Fragebogen-zur-Website.pdf" class="research-card" target="_blank">
+                            <div class="pdf-icon">PDF</div>
+                            <div>
+                                <h4>Fragebogen</h4>
+                                <p>Website-Evaluation</p>
+                            </div>
+                        </a>
+                        <a href="anlage/Feedback-zu-Website.pdf" class="research-card" target="_blank">
+                            <div class="pdf-icon">PDF</div>
+                            <div>
+                                <h4>Feedback</h4>
+                                <p>Nutzer-Feedback</p>
+                            </div>
+                        </a>
+                        <a href="anlage/Forschungsfragen.pdf" class="research-card" target="_blank">
+                            <div class="pdf-icon">PDF</div>
+                            <div>
+                                <h4>Forschungsfragen</h4>
+                                <p>Methodische Grundlagen</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="chapter" id="m-4">
+                <div class="chapter-header">
+                    <div class="chapter-number">Kapitel 4</div>
+                    <h2>Der Pivot: Von Generation zu RAG</h2>
+                </div>
+
+                <p class="key-point"><strong>Die zentrale Erkenntnis:</strong> Reine Generierung ("Pure GenAI") ist füreine Utility-Plattform zu riskant. Nutzer suchen beim Kochen keine poetischen Halluzinationen, sondern <span class="highlight">Gelinggarantie</span>.</p>
+
+                <p>Ein falsch generiertes Rezept kann nicht nur geschmacklich enttäuschen - bei Allergikern kann es lebensgefährlich sein. Eine Plattform, die Fleisch statt Tofu oder Nussen statt Mandeln vorschlagt, tragt Verantwortung.</p>
+
+                <p><strong>Die Konsequenz:</strong> Wir verwerfen die Vision der Personalisierung nicht, aber wir ändern die Technologie radikal. Das neue Paradigm: Wir wechseln von <em>Generation</em> (Erfinden) zu <em>RAG - Retrieval Augmented Generation</em> (Veredeln).</p>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Aspekt</th>
+                            <th class="old">Pure GenAI (2.0)</th>
+                            <th class="new">RAG Hybrid (3.0)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Kernfunktion</td>
+                            <td>KI erfindet neue Rezepte</td>
+                            <td>KI veredelt bestehende Daten</td>
+                        </tr>
+                        <tr>
+                            <td>Metapher</td>
+                            <td>KI als kreativer Koch</td>
+                            <td>KI als intelligenter Bibliothekar</td>
+                        </tr>
+                        <tr>
+                            <td>Risiko</td>
+                            <td>Halluzinationen, falsche Zutaten</td>
+                            <td>Kontrollierte, verifizierte Outputs</td>
+                        </tr>
+                        <tr>
+                            <td>Nutzervertrauen</td>
+                            <td>Gering - "Kann ich dem vertrauen?"</td>
+                            <td>Hoch - basiert auf 370.000 erprobten Rezepten</td>
+                        </tr>
+                        <tr>
+                            <td>Haftung</td>
+                            <td>Unklar bei Schaden</td>
+                            <td>Klare Verantwortlichkeit</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p class="key-point">Die KI wird nicht mehr als kreativer Koch eingesetzt, der neue Rezepte erfindet, sondern als intelligenter Bibliothekar, der unseren riesigen Datenschatz von 370.000 verifizierten Rezepten kuratiert und personalisiert.</p>
+            </section>
+
+            <section class="chapter" id="m-5">
+                <div class="chapter-header">
+                    <div class="chapter-number">Kapitel 5</div>
+                    <h2>Die Strategie Chefkoch 3.0</h2>
+                </div>
+
+                
+                <p>Die digitale Kulinarik-Landschaft wandelt sich fundamental vom Web 2.0 (statische Datenbanken) zum Web 3.0 (KI-Assistenten). Fur Chefkoch mit seinen <span class="highlight">20 Millionen aktiven Nutzern</span> ist das Chance und existenzielles Risiko zugleich.</p>
+
+                <h3>Die finanzielle Realitat: Das Dilemma des Marktführers</h3>
+                <p>Um die Notwendigkeit einer Transformation zu verstehen, muss man Chefkoch als Asset im Portfolio der RTL Group betrachten. Das historische Geschäftsmodell - Maximierung von Page Impressions fürDisplay-Werbung - erodiert:</p>
+
+                <ul class="data-list">
+                    <li><span class="label">TKP unter Druck</span><span class="value">Der "Tausend-Kontakt-Preis" sinkt kontinuierlich, wahrend die Kosten fürContent-Produktion steigen.</span></li>
+                    <li><span class="label">Ad-Blocker</span><span class="value">Die Nutzung von Werbeblockern steigt, besonders bei der jungen Zielgruppe.</span></li>
+                    <li><span class="label">Medienshift</span><span class="value">Nutzung verschiebt sich zu TikTok und Instagram - Plattformen, auf denen Chefkoch keine Kontrolle hat.</span></li>
+                    <li><span class="label">Samsung Food</span><span class="value">Aggressive Hardware-Strategie: Wenn der Kühlschrank Rezepte vorschlagt, wird die Website obsolet.</span></li>
+                </ul>
+
+                <p class="key-point">Chefkoch muss seine proprietare Datenhoheit nutzen, um mittels RAG und Computer Vision neue, hochmargige Erlosstrome (SaaS, Abos) zu erschliessen - bevor Hardware-Hersteller den Markt ubernehmen.</p>
+
+                <h3>Das Asset "Community & Daten"</h3>
+                <p>Wir besitzen einen Schatz von <strong>370.000 Rezepten</strong>. Doch der wahre Wert liegt in den Metadaten der Community: Millionen von Bewertungen, Kommentaren und Variationen, die kein Wettbewerber kopieren kann.</p>
+
+                <p>Das Problem: Ein Großteil des Contents ("Legacy Rezepte" aus den 2000ern) hat keine oder schlechte Bilder. Die Lösung: <strong>Image-Gen-AI mit LoRA-Training</strong> generiert fotorealistische Bilder füralte Rezepte, um sie füreine Instagram-gepragte Zielgruppe wieder attraktiv zu machen.</p>
+
+                <h3>Die Dualitat der KI</h3>
+                <p>Wir haben aus dem "Cannabis-Feedback" gelernt: Skurrile Ergebnisse nerven im Alltag, aber sie unterhalten auf Social Media. Die Lösung ist eine strategische Trennung:</p>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <h4>Viral Mode</h4>
+                        <p>Isolierte "verrückte" KI in einem "Experimental Mode". User konnen absichtlich absurde Dinge generieren ("Sushi aus Leberwurst") fürTikTok. Wir nutzen das virale Potenzial von "Slop Content" gezielt fürGenZ-Marketing - strikt getrennt vom seriosen Koch-Alltag.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>Utility Mode</h4>
+                        <p>RAG-basiert fürechte Kochanwendungen. Die KI erfindet nichts, sondern kombiniert intelligent verifiziertes Datenbank-Wissen. Der Nutzer bekommt die Flexibilitat eines Chatbots ("Ich habe nur 3 Zutaten"), aber die Sicherheit erprobter Chefkoch-Rezepte.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="chapter" id="m-6">
+                <div class="chapter-header">
+                    <div class="chapter-number">Kapitel 6</div>
+                    <h2>Kernfeatures & Roadmap</h2>
+                </div>
+
+                <div class="features-list">
+                    <div class="feature-item">
+                        <h4>1. Deep Personalization</h4>
+                        <p>Das intelligente Geschmacksprofil: Das System lernt den "Food Fingerprint" des Nutzers. Es weiss: "Mag kein Koriander", "Versucht Zucker zu reduzieren", "Kocht am Wochenende aufwendig". Die klassische Suche hat ausgedient.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>2. Social AI</h4>
+                        <p>Wir matchen Nutzer basierend auf Geschmacksprofil. "Zeige mir Koche, die den gleichen Geschmack haben wie ich." Dies fördert Interaktion und bindet emotional starker als jeder Algorithmus.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>3. Health & Vision AI</h4>
+                        <p><strong>Snap-to-Track:</strong> Computer Vision ermöglicht, den Teller zu fotografieren. Die KI erkennt Gerichte, gleicht mit der Rezeptdatenbank ab und trackt automatisch Nährwerte - präziser als MyFitnessPal.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>4. DiGA-Pfad</h4>
+                        <p>Zertifizierte Module fürdas Gesundheitswesen. App auf Rezept bei Adipositas, erstattet von Krankenkassen. Wir verbinden medizinische Notwendigkeit mit "Taste Appeal".</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>5. Logistik-Utopie</h4>
+                        <p>Der größte Hebel. Der KI-Coach kennt Geschmack, Gesundheitsplan und (per Smart-Home) Vorräte. Er erstellt den Wochenplan autonom. Zutaten landen direkt im REWE-Warenkorb.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>6. Chefkoch-Box</h4>
+                        <p>Ein Abo, bei dem die "Chefkoch-Box" jeden Montag mit genau den richtigen Zutaten vor der Türsteht. Vom Informations-Lieferanten zum Logistik-Dienstleister.</p>
+                    </div>
+                </div>
+
+                <h3>Implementierungs-Roadmap</h3>
+                <div class="phases">
+                    <div class="phase">
+                        <div class="phase-num">Phase 1</div>
+                        <div class="phase-content">
+                            <h4>Integration</h4>
+                            <p>Aufbau der Vektor-Datenbank fürRAG. Launch des "Beta Lab" fürPower-User. Erste LoRA-Modelle fürRezeptbilder trainieren.</p>
+                        </div>
+                    </div>
+                    <div class="phase">
+                        <div class="phase-num">Phase 2</div>
+                        <div class="phase-content">
+                            <h4>Launch</h4>
+                            <p>Rollout der visuellen KI fürdas gesamte Archiv. Start des "ChefGPT" Assistenten in der App. Einführung Chefkoch AI+ Abo.</p>
+                        </div>
+                    </div>
+                    <div class="phase">
+                        <div class="phase-num">Phase 3</div>
+                        <div class="phase-content">
+                            <h4>Ökosystem</h4>
+                            <p>REWE API Integration fürOne-Click-Fulfillment. DiGA-Zertifizierungsstudien. Smart-Home-Anbindung fürKühlschrank-Integration.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="chapter" id="m-7">
+                <div class="chapter-header">
+                    <div class="chapter-number">Kapitel 7</div>
+                    <h2>Monetarisierung & Fazit</h2>
+                </div>
+
+                <h3>Transformation des Geschäftsmodells</h3>
+                <p>Wir bewegen uns weg von volatilen Werbeeinnahmen hin zu Recurring Revenue:</p>
+
+                <ul class="data-list">
+                    <li><span class="label">Chefkoch AI+</span><span class="value">6,99 Euro/Monat. Unlimited AI, Health Coach, Logistik-Service, Experimental Mode.</span></li>
+                    <li><span class="label">B2B Retail Media</span><span class="value">Intent-Based statt Banner. Marken bieten auf Lösungen im KI-Chat ("Ersetze Sahne durch Rama Cremefine").</span></li>
+                    <li><span class="label">DiGA-Erstattung</span><span class="value">Krankenkassen zahlen fürzertifizierte Ernährungsmodule bei medizinischer Indikation.</span></li>
+                </ul>
+
+                <h3>Fazit</h3>
+                <p>Der Prototyp "Chefkoch 2.0" und sein Scheitern waren notwendig, um den richtigen Weg zu finden. Wir verteidigen unsere Marktführerschaft nicht durch reine Generierung, sondern durch <span class="highlight">kuratierte Datenintelligenz</span>.</p>
+
+                <p>Indem wir die KI sowohl fürSpass & Viralitat (Marketing) als auch fürharte Logistik & Gesundheit (Produkt) nutzen, schaffen wir ein unverzichtbares "Kulinarisches Betriebssystem".</p>
+
+                <div class="conclusion-box">
+                    <h3>Die Technologie ist reif. Das Marktpotenzial ist riesig.</h3>
+                    <p>Das Marktpotenzial im Bereich E-Food und Digital Health ist enorm. Chefkoch hat alle Assets: die Daten, die Community, die Marke. Was fehlt, ist der strategische Pivot - und der beginnt hier. Jetzt ist der Moment fürdie Investition.</p>
+                </div>
+            </section>
+        </article>
+
+        <footer class="paper-footer">
+            <strong>CHEFKOCH 3.0</strong> - Strategy Paper<br>
+            <a href="https://lahlulli.cloud/content/projekte/chefkoch/index.html" class="cta-link">Chefkoch 2.0 Prototyp ansehen</a>
+        </footer>
+    </div>
+</div>
+
+<!-- ============================================
+     VARIANT 3: SLIDE-DECK (Full-Screen)
+     ============================================ -->
+<div class="variant-container v3" id="variant-3">
+    <div class="slide-nav" id="slideNav"></div>
+    <div class="slide-counter" id="slideCounter">1 / 16</div>
+    <div class="slide-arrows">
+        <button class="slide-arrow" onclick="prevSlide()">&larr;</button>
+        <button class="slide-arrow" onclick="nextSlide()">&rarr;</button>
+    </div>
+
+    <!-- Slide 1: Title -->
+    <section class="slide" data-slide="1">
+        <div class="slide-content" style="text-align: center;">
+            <div class="slide-tag">Strategy Deck 2025</div>
+            <h1>Von der Halluzination<br>zur Präzision</h1>
+            <p class="slide-subtitle" style="margin: 0 auto;">Der strategische Pivot zu Chefkoch 3.0</p>
+                    </div>
+    </section>
+
+    <!-- Slide 2: Status -->
+    <section class="slide" data-slide="2" style="background: var(--status-blue-light) !important;">
+        <div class="slide-content" style="text-align: center;">
+            <div class="slide-tag" style="color: var(--status-blue);">Status Update</div>
+            <h2 style="color: var(--status-blue);">Chefkoch kontaktiert</h2>
+            <p class="slide-text" style="margin: 0 auto; max-width: 600px;">Wir haben die Chefkoch GmbH bezuglich dieser Strategie angeschrieben und warten aktuell auf eine Rückmeldung.</p>
+        </div>
+    </section>
+
+    <!-- Slide 3: Das Experiment -->
+    <section class="slide" data-slide="3">
+        <div class="slide-content">
+            <div class="slide-tag">Teil 1 - Das Experiment</div>
+            <h2>Chefkoch 2.0:<br>Der AI-First Prototyp</h2>
+            <p class="slide-text">Wir haben die Plattform komplett nachgebaut und radikal "AI-First" gedacht. Die Hypothese: Nutzer wollen maximale kreative Freiheit und emotionale Ansprache durch virtuelle Stars.</p>
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">AI Mentoren<br>(Jamie, Gordon, Oma, Ottolenghi)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Generierte Rezepte<br>(keine Datenbank)</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">Health Coach<br>Chrome Extension</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: Das Cannabis-Zitat -->
+    <section class="slide quote-slide" data-slide="4">
+        <div class="slide-content">
+            <div class="slide-tag" style="color: var(--warning-red);">Das vernichtende Urteil</div>
+            <p class="big-quote">Beim Betrachten dieser Website fuhlte ich mich, als hatte ich unter starkem Cannabiseinfluss ein Kochbuch gelesen, das durchs Wasser gezogen wurde.</p>
+            <div class="quote-rating">
+                <span class="stars">&#9733;&#9734;&#9734;&#9734;&#9734;</span>
+                <span class="text">1 von 5</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: UX Probleme -->
+    <section class="slide" data-slide="5">
+        <div class="slide-content">
+            <div class="slide-tag">Marktforschung</div>
+            <h2>Was schiefging</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon">1</div>
+                    <h4>Visuelle Diskrepanz</h4>
+                    <p>"Chocolate Dream" enthielt keine Schokolade. "High Protein" wurde als "Sussigkeit" klassifiziert.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">2</div>
+                    <h4>Halluzinationen</h4>
+                    <p>Tofu-Anfrage ergab Fleisch-Lasagne-Tipps und kryptische Code-Schnipsel. Gefahrlich fürAllergiker.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">3</div>
+                    <h4>"Slop" Content</h4>
+                    <p>"Der Ahornsirup tanzt wie ein sanftes Licht auf der Zunge..." Schwulstig, nutzlos, nervend.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">4</div>
+                    <h4>Groteske UX</h4>
+                    <p>"Jesiden essen keinen Kopfsalat" - Fun Facts, die niemand wollte und viele beleidigend fanden.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: Die Erkenntnis -->
+    <section class="slide" data-slide="6">
+        <div class="slide-content" style="text-align: center;">
+            <div class="slide-tag">Die Erkenntnis</div>
+            <h2>Von Generation zu RAG</h2>
+            <p class="slide-subtitle" style="margin: 0 auto;">Nutzer suchen keine poetischen Halluzinationen.<br>Sie suchen <strong>Gelinggarantie</strong>.</p>
+            <div class="two-col" style="margin-top: 3rem;">
+                <div class="col-card">
+                    <h3 style="color: var(--warning-red);">Vorher: Pure GenAI</h3>
+                    <p>KI als kreativer Koch, der neue Rezepte erfindet. Risiko: Halluzinationen, falsche Zutaten, null Vertrauen.</p>
+                </div>
+                <div class="col-card">
+                    <h3 style="color: var(--chefkoch-green);">Nachher: RAG Hybrid</h3>
+                    <p>KI als intelligenter Bibliothekar, der 370.000 verifizierte Rezepte kuratiert. Kontrolle + Vertrauen.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 7: Teil 2 Intro -->
+    <section class="slide" style="background: var(--chefkoch-green); color: white;" data-slide="7">
+        <div class="slide-content" style="text-align: center;">
+            <div class="slide-tag" style="color: rgba(255,255,255,0.7);">Teil 2</div>
+            <h1 style="color: white;">Die Strategie<br>Chefkoch 3.0</h1>
+            <p class="slide-subtitle" style="color: rgba(255,255,255,0.85); margin: 0 auto;">Vom passiven Rezept-Archiv zum aktiven "Health & Convenience"-Ökosystem</p>
+        </div>
+    </section>
+
+    <!-- Slide 8: Das Dilemma -->
+    <section class="slide" data-slide="8">
+        <div class="slide-content">
+            <div class="slide-tag">Marktanalyse</div>
+            <h2>Das Dilemma des Marktführers</h2>
+            <p class="slide-text">Das historische Geschäftsmodell - Display-Werbung - erodiert. TKP unter Druck, Ad-Blocker steigen, Mediennutzung verschiebt sich.</p>
+            <div class="feature-grid" style="margin-top: 2rem;">
+                <div class="feature-card">
+                    <h4>Samsung Food</h4>
+                    <p>Wenn der Kühlschrank Rezepte vorschlagt, wird die Website obsolet.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>370.000 Rezepte</h4>
+                    <p>Unser Asset: Verifizierte Daten + Community-Metadaten, die niemand kopieren kann.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Legacy Content</h4>
+                    <p>Problem: Alte Rezepte ohne Bilder. Lösung: LoRA-generierte fotorealistische Bilder.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>RAG + Vision AI</h4>
+                    <p>Neue Erlosstrome: SaaS, Abos, Logistik statt volatile Werbung.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 9: Dualitat -->
+    <section class="slide" data-slide="9">
+        <div class="slide-content">
+            <div class="slide-tag">Strategische Dualitat</div>
+            <h2>Zwei Gesichter der KI</h2>
+            <div class="two-col">
+                <div class="col-card dark">
+                    <h3>Viral Mode</h3>
+                    <p>Fur TikTok & Marketing</p>
+                    <ul>
+                        <li>"Sushi aus Leberwurst" generieren</li>
+                        <li>Kuratiertes Bizarre fürGenZ</li>
+                        <li>Slop als Marketing-Ressource</li>
+                        <li>Strikt getrennt vom Alltag</li>
+                    </ul>
+                </div>
+                <div class="col-card green">
+                    <h3>Utility Mode</h3>
+                    <p>Fur den Koch-Alltag</p>
+                    <ul>
+                        <li>RAG-basiert, nichts erfunden</li>
+                        <li>Gelinggarantie durch Datenbank</li>
+                        <li>Sicher fürAllergiker</li>
+                        <li>Vertrauen vor Kreativitat</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 10: Kernfeatures -->
+    <section class="slide" data-slide="10">
+        <div class="slide-content">
+            <div class="slide-tag">Kernfeatures</div>
+            <h2>Die funf Saulen von 3.0</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon">1</div>
+                    <h4>Deep Personalization</h4>
+                    <p>"Food Fingerprint": Weiss Vorlieben, Allergien, Kochstil des Nutzers</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">2</div>
+                    <h4>Social AI Matching</h4>
+                    <p>"Zeige Koche mit gleichem Geschmack wie ich" - emotionale Bindung</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">3</div>
+                    <h4>Vision AI</h4>
+                    <p>Snap-to-Track: Teller fotografieren, Nährwerte automatisch tracken</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">4</div>
+                    <h4>DiGA-Pfad</h4>
+                    <p>App auf Rezept bei Adipositas - Krankenkassen zahlen</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 11: Logistik -->
+    <section class="slide" data-slide="11">
+        <div class="slide-content" style="text-align: center;">
+            <div class="slide-tag">Der größte Hebel</div>
+            <h2>Logistik-Utopie:<br>Der Autopilot</h2>
+            <p class="slide-text" style="margin: 0 auto;">KI-Coach kennt Geschmack + Gesundheitsplan + Vorräte (Smart-Home). Erstellt Wochenplan autonom. Zutaten landen direkt im REWE-Warenkorb.</p>
+            <div class="stat-grid" style="margin-top: 3rem;">
+                <div class="stat-item">
+                    <div class="stat-value">1x</div>
+                    <div class="stat-label">Klicken</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Einkaufslisten</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">Mo</div>
+                    <div class="stat-label">Chefkoch-Box vor der Tur</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 12: Monetarisierung -->
+    <section class="slide" data-slide="12">
+        <div class="slide-content" style="text-align: center;">
+            <div class="slide-tag">Monetarisierung</div>
+            <h2>Chefkoch AI+</h2>
+            <div class="big-number">6,99</div>
+            <p class="slide-subtitle" style="margin: 0 auto;">Euro pro Monat - Recurring Revenue statt volatile Werbung</p>
+            <div class="stat-grid" style="margin-top: 3rem;">
+                <div class="stat-item">
+                    <div class="stat-value">AI</div>
+                    <div class="stat-label">Unlimited<br>Personalisierung</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">+</div>
+                    <div class="stat-label">Health Coach<br>Vision AI</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">+</div>
+                    <div class="stat-label">Logistik<br>REWE Integration</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 13: B2B -->
+    <section class="slide" data-slide="13">
+        <div class="slide-content">
+            <div class="slide-tag">B2B Revenue</div>
+            <h2>Intent-Based Retail Media</h2>
+            <p class="slide-text">Marken bieten nicht mehr auf Banner, sondern auf Lösungen im KI-Chat. Kontextuelle Produktplatzierung mit echtem Mehrwert.</p>
+            <div class="two-col" style="margin-top: 2rem;">
+                <div class="col-card">
+                    <h3 style="color: var(--warning-red);">Alt: Display Ads</h3>
+                    <p>Banner neben Rezept. Geringe Conversion. Ad-Blocker. Sinkender TKP.</p>
+                </div>
+                <div class="col-card green">
+                    <h3>Neu: Intent-Based</h3>
+                    <p>"Ersetze Sahne durch Rama Cremefine" - im Entscheidungsmoment. Hohe Conversion. Premium-Preise.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 14: Roadmap -->
+    <section class="slide" data-slide="14">
+        <div class="slide-content">
+            <div class="slide-tag">Implementierung</div>
+            <h2>Roadmap</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-phase">Phase 1</div>
+                    <div class="timeline-content">
+                        <h4>Integration</h4>
+                        <p>Vektor-Datenbank (RAG) + Beta Lab fürPower-User + LoRA-Training</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-phase">Phase 2</div>
+                    <div class="timeline-content">
+                        <h4>Launch</h4>
+                        <p>Visuelle KI fürArchiv + ChefGPT in der App + Chefkoch AI+ Abo</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-phase">Phase 3</div>
+                    <div class="timeline-content">
+                        <h4>Ökosystem</h4>
+                        <p>REWE API Integration + DiGA-Studien + Smart-Home-Anbindung</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 15: Die Zahlen -->
+    <section class="slide" data-slide="15">
+        <div class="slide-content" style="text-align: center;">
+            <div class="slide-tag">Das Potenzial</div>
+            <h2>Die Zahlen sprechen fürsich</h2>
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="stat-value">20M</div>
+                    <div class="stat-label">Aktive Nutzer</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">370K</div>
+                    <div class="stat-label">Verifizierte Rezepte</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">#1</div>
+                    <div class="stat-label">Marktführer DACH</div>
+                </div>
+            </div>
+                    </div>
+    </section>
+
+    <!-- Slide 16: CTA -->
+    <section class="slide cta-slide" data-slide="16">
+        <div class="slide-content">
+            <div class="slide-tag" style="color: rgba(255,255,255,0.7);">Fazit</div>
+            <h2>Die Technologie ist reif.<br>Das Marktpotenzial ist riesig.</h2>
+            <p class="slide-subtitle">Chefkoch hat alle Assets: Daten, Community, Marke. Was fehlt, ist der strategische Pivot - und der beginnt hier.</p>
+            <a href="https://lahlulli.cloud/content/projekte/chefkoch/index.html" class="cta-btn">Chefkoch 2.0 Demo ansehen</a>
+        </div>
+    </section>
+</div>
+
+<script>
+function showVariant(num) {
+    document.querySelectorAll('.variant-container').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.switcher-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('variant-' + num).classList.add('active');
+    document.querySelectorAll('.switcher-btn')[num - 1].classList.add('active');
+    if (num === 3) { initSlideNav(); updateSlideCounter(); }
+    window.scrollTo(0, 0);
+}
+
+let currentSlide = 1;
+const totalSlides = 16;
+
+function initSlideNav() {
+    const nav = document.getElementById('slideNav');
+    nav.innerHTML = '';
+    for (let i = 1; i <= totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'slide-dot' + (i === 1 ? ' active' : '');
+        dot.onclick = () => goToSlide(i);
+        nav.appendChild(dot);
+    }
+}
+
+function updateSlideCounter() {
+    document.getElementById('slideCounter').textContent = currentSlide + ' / ' + totalSlides;
+    document.querySelectorAll('.slide-dot').forEach((dot, i) => { dot.classList.toggle('active', i + 1 === currentSlide); });
+}
+
+function goToSlide(num) {
+    currentSlide = num;
+    const slide = document.querySelector('.v3 .slide[data-slide="' + num + '"]');
+    if (slide) { slide.scrollIntoView({ behavior: 'smooth' }); updateSlideCounter(); }
+}
+
+function nextSlide() { if (currentSlide < totalSlides) goToSlide(currentSlide + 1); }
+function prevSlide() { if (currentSlide > 1) goToSlide(currentSlide - 1); }
+
+document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('variant-3').classList.contains('active')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && entry.target.dataset.slide) {
+                currentSlide = parseInt(entry.target.dataset.slide);
+                updateSlideCounter();
+            }
+        });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.v3 .slide').forEach(slide => observer.observe(slide));
+}
+
+// Tutorial Functions
+function closeTutorial() {
+    const overlay = document.getElementById('tutorialOverlay');
+    overlay.classList.add('hidden');
+    localStorage.setItem('chefkoch3_tutorial_seen', 'true');
+    setTimeout(() => { overlay.style.display = 'none'; }, 300);
+}
+
+function selectVariantAndClose(num) {
+    showVariant(num);
+    closeTutorial();
+}
+
+// Show tutorial on first visit
+document.addEventListener('DOMContentLoaded', function() {
+    const tutorialSeen = localStorage.getItem('chefkoch3_tutorial_seen');
+    const overlay = document.getElementById('tutorialOverlay');
+    if (tutorialSeen) {
+        overlay.style.display = 'none';
+    }
+
+    // Scroll animations for V1 - fade in AND out
+    const animatedElements = document.querySelectorAll('.v1 .finding-card, .v1 .strategy-card, .v1 .biz-card, .v1 .dual-card, .v1 .research-card, .v1 .insight-box, .v1 .quote-box, .v1 .legacy-link, .v1 .status-banner, .v1 .research-section, .v1 .content-image');
+
+    const animationObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            } else {
+                entry.target.classList.remove('visible');
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -80px 0px' });
+
+    animatedElements.forEach(el => animationObserver.observe(el));
+});
+
+// Allow closing with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const overlay = document.getElementById('tutorialOverlay');
+        if (overlay && !overlay.classList.contains('hidden')) {
+            closeTutorial();
+        }
+    }
+});
+</script>
+</body>
+</html>
